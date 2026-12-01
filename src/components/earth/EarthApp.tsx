@@ -647,6 +647,7 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
               draft={draft}
               mapType={mapType}
               liveMarker={svLive}
+              searchPin={searchPin}
               onCreateMarker={(point) => createFeature("marker", [point])}
               onExitMarkerMode={() => { modeRef.current = "none"; setMode("none"); }}
               onDraftPoint={(point) => updateDraft((d) => {

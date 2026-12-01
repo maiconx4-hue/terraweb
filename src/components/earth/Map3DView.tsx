@@ -19,6 +19,8 @@ type Props = {
   mapType?: string;
   /** CTO sendo arrastada no Street View: move o marcador 3D em tempo real. */
   liveMarker?: { id: string; pos: LatLng } | null;
+  /** Pin temporário da busca por coordenadas (não é salvo). */
+  searchPin?: LatLng | null;
   onCreateMarker?: (point: LatLng) => void;
   onExitMarkerMode?: () => void;
   onDraftPoint?: (point: LatLng) => void;
@@ -348,6 +350,7 @@ export function Map3DView({
   draft,
   mapType,
   liveMarker,
+  searchPin = null,
   onCreateMarker,
   onExitMarkerMode,
   onDraftPoint,
@@ -713,6 +716,20 @@ export function Map3DView({
 
     return () => created.forEach((element) => element.remove?.());
   }, [draft, mode, status]);
+
+  // Pin padrão do Google na coordenada pesquisada, até cancelar ou guardar.
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libraryRef.current;
+    if (!map || !lib || status !== "ready" || !searchPin) return;
+    const PinClass = lib.Marker3DElement || lib.Marker3DInteractiveElement;
+    if (!PinClass) return;
+    const pin = new PinClass();
+    pin.position = { lat: searchPin.lat, lng: searchPin.lng, altitude: 0 };
+    pin.zIndex = 30000;
+    map.append(pin);
+    return () => pin.remove?.();
+  }, [searchPin, status]);
 
   // Sincroniza somente os objetos que realmente mudaram.
   // Selecionar um item não desmonta centenas de outros marcadores.
