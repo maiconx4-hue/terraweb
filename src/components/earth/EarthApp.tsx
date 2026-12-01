@@ -128,6 +128,9 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
   const [sv3dPosition, setSv3dPosition] = useState<LatLng | null>(null);
   const [sv3dHeading, setSv3dHeading] = useState(0);
   const [goto, setGoto] = useState("");
+  // Pin temporário da busca por coordenadas: fica no mapa até cancelar ou guardar.
+  const [searchPin, setSearchPin] = useState<LatLng | null>(null);
+  const searchPinRef = useRef<any>(null);
   const [ftthOpen, setFtthOpen] = useState(false);
   const [savedMeasure, setSavedMeasure] = useState<number | null>(null);
   const [toolbarPosition, setToolbarPosition] = useState({ x: 12, y: 12 });
@@ -586,10 +589,17 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
     mapRef.current?.setCenter(p);
     mapRef.current?.setZoom(17);
     if (viewMode === "3d") setFocus3D({ center: p, nonce: Date.now() });
-    // Como no Google Earth Pro: insere um marcador na coordenada pesquisada.
-    createFeature("marker", [p]);
-    toast.success(`Marcador inserido em ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`);
+    setSearchPin(p);
   };
+
+  useEffect(() => {
+    const g = window.google;
+    if (!ready || !mapRef.current || !g?.maps) return;
+    if (!searchPin) { searchPinRef.current?.setMap(null); searchPinRef.current = null; return; }
+    if (!searchPinRef.current) searchPinRef.current = new g.maps.Marker({ map: mapRef.current, zIndex: 20000, clickable: false });
+    searchPinRef.current.setPosition(searchPin);
+    searchPinRef.current.setMap(mapRef.current);
+  }, [searchPin, ready]);
 
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
   const tools: { id: Mode; label: string; hint: string; Icon: import("react").ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }> }[] = [
@@ -740,6 +750,18 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
             <button className="earth-btn">Ir</button>
           </form>
         </div>
+
+        {searchPin && (
+          <div className="earth-float bottom-24 left-1/2 -translate-x-1/2">
+            <span className="font-mono text-xs">{searchPin.lat.toFixed(6)}, {searchPin.lng.toFixed(6)}</span>
+            <button className="earth-btn" onClick={() => setSearchPin(null)}>Cancelar</button>
+            <button className="earth-btn-primary" onClick={() => {
+              createFeature("marker", [searchPin]);
+              setSearchPin(null);
+              toast.success("Coordenada guardada como marcador");
+            }}>Guardar coordenada</button>
+          </div>
+        )}
 
         {mode === "ruler" && (
           <div className="earth-float bottom-14 left-1/2 -translate-x-1/2">
