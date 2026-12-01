@@ -21,6 +21,7 @@ export type Database = {
           email: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -39,21 +40,22 @@ export type Database = {
         Row: {
           id: string
           name: string
-          nodes: Json
+          nodes: NonNullable<Json>
           owner_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name?: string
-          nodes?: Json
+          nodes?: NonNullable<Json>
           owner_id: string
           updated_at?: string
         }
         Update: {
           id?: string
           name?: string
-          nodes?: Json
+          nodes?: NonNullable<Json>
           owner_id?: string
           updated_at?: string
         }
@@ -65,6 +67,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
