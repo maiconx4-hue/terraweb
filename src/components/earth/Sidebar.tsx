@@ -38,8 +38,8 @@ interface Props {
   onAddFolder: () => void;
   onImport: (f: File) => void;
   onExport: (f: "kml" | "kmz") => void;
-  userId?: string;
-  userEmail?: string;
+  userId?: string | undefined;
+  userEmail?: string | undefined;
 }
 
 const KIND_LABEL: Record<FeatureKind, string> = {

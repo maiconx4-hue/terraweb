@@ -25,7 +25,7 @@ export function buildStreetViewMarkerIcon(g: any, style: FeatureStyle, selected:
       labelOrigin: new g.maps.Point(px + 4, px / 2),
     };
   }
-  const icon = ICONS[style.icon] ?? ICONS.pin!;
+  const icon = ICONS[style.icon] ?? ICONS['pin']!;
   return {
     path: icon.path,
     fillColor: style.color,

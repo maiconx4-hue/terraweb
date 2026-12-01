@@ -154,7 +154,7 @@ const buildIconSvg = (style: FeatureStyle, selected: boolean, zf: number) => {
     const d = selected ? "M32 14 L52 50 L12 50 Z" : "M32 6 L60 56 L4 56 Z";
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 64 64">${frame}<path fill="${color}" stroke="#000" stroke-width="2" stroke-linejoin="round" d="${d}"/></svg>`;
   }
-  const path = MARKER_ICON_PATHS[style.icon] ?? MARKER_ICON_PATHS.pin!;
+  const path = MARKER_ICON_PATHS[style.icon] ?? MARKER_ICON_PATHS['pin']!;
   const stroke = selected ? "#22d3ee" : "#ffffff";
   const sw = selected ? 2.5 : 1.5;
   const halo = selected ? `<circle cx="12" cy="12" r="11.5" fill="none" stroke="#facc15" stroke-width="1.2"/>` : "";

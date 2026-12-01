@@ -328,7 +328,7 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
       timers.push(window.setTimeout(() => {
         const map = mapRef.current;
         if (!map) return;
-        g?.maps?.event?.trigger(map, "resize");
+        g?.maps?.event?.trigger?.(map, "resize");
         const pano = map.getStreetView();
         const pending = pendingSvRef.current;
         if (pending) {
@@ -339,12 +339,13 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
         }
         // Panorama aberto com o contêiner oculto fica sem tamanho: força o recálculo.
         if (pano.getVisible()) {
-          g?.maps?.event?.trigger(pano, "resize");
-          timers.push(window.setTimeout(() => g?.maps?.event?.trigger(pano, "resize"), 250));
+          g?.maps?.event?.trigger?.(pano, "resize");
+          timers.push(window.setTimeout(() => g?.maps?.event?.trigger?.(pano, "resize"), 250));
         }
       }, 50));
       return () => timers.forEach((id) => window.clearTimeout(id));
     }
+    return undefined;
   }, [viewMode, ready]);
   useEffect(() => {
     mapRef.current?.setOptions({ disableDoubleClickZoom: mode === "polygon" || mode === "path" || mode === "ruler", draggableCursor: mode === "none" ? null : "crosshair" });
@@ -591,7 +592,7 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
   };
 
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
-  const tools: { id: Mode; label: string; hint: string }[] = [
+  const tools: { id: Mode; label: string; hint: string; Icon: import("react").ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }> }[] = [
     { id: "none", label: "Navegar", hint: "Mover o mapa", Icon: MousePointer2 },
     { id: "marker", label: "Marcador", hint: "Clique no mapa", Icon: MapPin },
     { id: "polygon", label: "Polígono", hint: "Clique os vértices, duplo clique conclui", Icon: Pentagon },
