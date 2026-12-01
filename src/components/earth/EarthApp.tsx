@@ -338,7 +338,7 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
           pano.setVisible(true);
         }
         // Panorama aberto com o contêiner oculto fica sem tamanho: força o recálculo.
-        if (pano.getVisible()) {
+        if (pano?.getVisible?.()) {
           g?.maps?.event?.trigger?.(pano, "resize");
           timers.push(window.setTimeout(() => g?.maps?.event?.trigger?.(pano, "resize"), 250));
         }
