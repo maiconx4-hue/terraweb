@@ -585,6 +585,9 @@ export default function EarthApp({ userId, userEmail }: { userId?: string; userE
     mapRef.current?.setCenter(p);
     mapRef.current?.setZoom(17);
     if (viewMode === "3d") setFocus3D({ center: p, nonce: Date.now() });
+    // Como no Google Earth Pro: insere um marcador na coordenada pesquisada.
+    createFeature("marker", [p]);
+    toast.success(`Marcador inserido em ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}`);
   };
 
   const selected = nodes.find((n) => n.id === selectedId) ?? null;
